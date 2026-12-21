@@ -3,11 +3,18 @@
 // The executables the camera is checked against: image identity, then the RVAs of the camera manager's vtable, its
 // slot 241 update, the camera cache getter and the actor function whose +0x19 reads the root component. Steam build
 // 26002268's were found from 25201480's code by masked signatures (one match each), and its field offsets (0x1A0,
-// 0x220, 0x14A0, 0x14D0) are unchanged in both builds' reflected layouts.
+// 0x220, 0x14A0, 0x14D0) are unchanged in both builds' reflected layouts. Build 26581806's row was re-derived from
+// the shipped 2026-12 binary: slot 241 still points at update, the update/cache/actor signatures memcmp at those
+// RVAs, and the field offsets above are assumed unchanged until a live session reports otherwise. Build 27079173's
+// row was re-derived the same way from the 2026-12-21 binary: the update signature still has four hits and only
+// 0x70B4480 sits in slot 241 of a 296-entry code-pointer vtable (0xC9DE080), the cache getter still reads +0x14A0
+// and the actor function still reads +0x1A0 at actor+0x19 (the only 16-byte aligned, CC-padded hit of the eight).
 struct CameraBuild {DWORD stamp,image;uintptr_t vtable,update,cache,actor;};
 constexpr CameraBuild camera_builds[]={
     {0x6AA0E27D,0x2195A000,0xC9D3160,0x70C8ED0,0x48FC6B0,0x3FD7430},  // Steam build 25201480
     {0x6AD2D0A7,0x215A2000,0xC9BCE20,0x70B4960,0x48EF260,0x3FCABB0},  // Steam build 26002268
+    {0x6AF3D2BA,0x215F4000,0xC9E94E0,0x70BB590,0x48F1170,0x3FCD550},  // Steam build 26581806 (2026-12 update)
+    {0x6B0FA083,0x217A4000,0xC9DE080,0x70B4480,0x48ED0F0,0x1949E20},  // Steam build 27079173 (2026-12-21 update)
 };
 inline const CameraBuild* camera_build_for(DWORD stamp,DWORD image){
     for(const auto& b:camera_builds)if(b.stamp==stamp&&b.image==image)return &b;

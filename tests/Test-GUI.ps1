@@ -29,11 +29,11 @@ if(!$result.Success -or $result.GameRoot -ne $game -or @(Get-ChildItem -LiteralP
 Pass 'read-only environment check and root normalization'
 & {
  function Get-AC8FileHash {param($LiteralPath)
-  if([IO.Path]::GetFileName($LiteralPath) -eq 'AceCombat8.exe'){return [pscustomobject]@{Hash='3E47FD42858D1F2B81E59D7F57394A014C0EB6AAF4C02EE3DA351B6A42936BE2'}}
+  if([IO.Path]::GetFileName($LiteralPath) -eq 'AceCombat8.exe'){return [pscustomobject]@{Hash='88BD981083B34E13BE817815C8F708E284FBDF2CA66E2E881DE3DF20362D51D1'}}
   Microsoft.PowerShell.Utility\Get-FileHash -LiteralPath $LiteralPath
  }
  $result=Invoke-AC8GuiAction Check $package $w64 $steam 'none'
- if(!$result.Success -or $result.GameRoot -ne $game){throw 'GUI check refused build 26002268'}
+ if(!$result.Success -or $result.GameRoot -ne $game){throw 'GUI check refused build 27079173'}
 }
 & {
  function Get-AC8FileHash {param($LiteralPath)
@@ -42,7 +42,7 @@ Pass 'read-only environment check and root normalization'
  }
  Expect-Code {Invoke-AC8GuiAction Check $package $w64 $steam 'none'} 'GAME_BUILD'
 }
-Pass 'environment check accepts build 26002268 and refuses an unknown game build'
+Pass 'environment check accepts build 27079173 and refuses an unknown game build'
 & {
  $fixtureDiscovery=[pscustomobject]@{GamePath=$game;SteamPath=$steam;GameCandidates=@($game);SteamCandidates=@($steam);Warnings=@()}
  function Find-AC8Installations {param($GamePath,$SteamPath) return $fixtureDiscovery}

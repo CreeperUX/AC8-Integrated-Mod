@@ -70,5 +70,32 @@ if(@(Invoke-AC8SettingsMigrations $fresh) -join ',' -ne 'war-default-2.5.0' -or 
 $broken=Join-Path $fixture 'migrate-broken';New-Item -ItemType Directory -Path $broken -Force | Out-Null
 [IO.File]::WriteAllText((Join-Path $broken 'MouseAim-Settings.ini'),"control_mode=0`r`nsensitivity=abc`r`n")
 if(@(Invoke-AC8SettingsMigrations $broken).Count -or (Test-Path -LiteralPath (Join-Path $broken 'migrations.json'))){throw 'Unreadable settings must not be marked as migrated'}
+# 2.5.4: the launcher's sensitivity box stores 0.02 in place (the shipped default stays 0.10) and rejects anything
+# outside 0.01–1.00, so a chosen value is not silently replaced by the default on the next deployment.
+if((Read-MouseSettings (Join-Path $template 'MouseAim-Settings.ini')).sensitivity -ne 0.10){throw 'Sensitivity must default to 0.10'}
+if((Format-AC8Sensitivity 0.02) -ne '0.02' -or (Format-AC8Sensitivity 0.1) -ne '0.10' -or (Format-AC8Sensitivity 1) -ne '1.00'){throw 'Sensitivity is not formatted as stored'}
+foreach($ok in @(@{text='0.02';want=0.02},@{text=' 0.35 ';want=0.35},@{text='0.01';want=0.01},@{text='1';want=1})){
+ if((Convert-AC8Sensitivity $ok.text) -ne $ok.want){throw "sensitivity '$($ok.text)' not accepted"}
+}
+foreach($bad in '0','0.001','1.01','-0.5','abc','','0.02f','1e3'){
+ if($null -ne (Convert-AC8Sensitivity $bad)){throw "sensitivity '$bad' accepted"}
+}
+$sens=Join-Path $fixture 'sensitivity.ini';[IO.File]::WriteAllText($sens,$settings,(New-Object Text.UTF8Encoding($true)))
+$beforeSens=[IO.File]::ReadAllText($sens)
+if((Save-AC8Sensitivity $sens '0.02') -ne 0.02){throw 'Sensitivity save did not return the stored value'}
+$afterSens=Read-MouseSettings $sens
+if($afterSens.sensitivity -ne 0.02){throw 'Sensitivity not written'}
+if($afterSens.free_look_zoom -ne 1.75 -or $afterSens.control_mode -ne 3 -or $afterSens.hud_opacity -ne 0.65){throw 'Sensitivity edit changed other values'}
+if((([IO.File]::ReadAllText($sens)) -replace 'sensitivity=0\.02','sensitivity=0.10') -ne $beforeSens){throw 'Sensitivity edit changed other lines'}
+$kept=[IO.File]::ReadAllText($sens)
+if($null -ne (Save-AC8Sensitivity $sens '3')){throw 'Out-of-range sensitivity returned a value'}
+if([IO.File]::ReadAllText($sens) -ne $kept){throw 'Rejected sensitivity still touched the file'}
+$guiScript=Get-Content -LiteralPath (Join-Path $template 'Launcher-GUI.ps1') -Raw
+$guiXaml=Get-Content -LiteralPath (Join-Path $template 'Launcher-GUI.xaml') -Raw
+if($guiXaml -notmatch [regex]::Escape('x:Name="Sensitivity"')){throw 'Launcher XAML lost the sensitivity box'}
+if($guiScript -notmatch [regex]::Escape("'Sensitivity'")){throw 'Launcher GUI does not register the sensitivity box'}
+if($guiScript -notmatch [regex]::Escape('Add_LostFocus({Save-AC8GuiSensitivity})')){throw 'Launcher GUI does not commit the sensitivity box on focus loss'}
+if($guiScript -notmatch [regex]::Escape('Add_KeyDown')){throw 'Launcher GUI does not commit the sensitivity box on Enter'}
+if($guiScript -notmatch 'function Save-AC8GuiSensitivity'){throw 'Launcher GUI lost the sensitivity save handler'}
 Remove-Item -LiteralPath $fixture -Recurse -Force
-Write-Host 'PASS WAR default and one-time PEACE->WAR migration; hud_boresight and flight_recording defaults, 0/1 written once into [control] (also for runtime configs without the line), invalid values rejected, launcher checkbox edit keeps the rest of the file'
+Write-Host 'PASS WAR default and one-time PEACE->WAR migration; hud_boresight and flight_recording defaults, 0/1 written once into [control] (also for runtime configs without the line), invalid values rejected, launcher checkbox edit keeps the rest of the file; mouse sensitivity 0.01-1.00 written in place with the 0.10 default kept'

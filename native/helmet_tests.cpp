@@ -21,6 +21,12 @@ int main(){
     // Each build's release return address is its call site plus the call's 0x14 bytes; an unknown image has no row,
     // and before an install the addresses are build 25201480's.
     assert(helmet::build_for(0x6AD2D0A7,0x215A2000)&&helmet::build_for(0x6AD2D0A7,0x215A2000)->site+0x14==0x7d529e0);
+    assert(helmet::build_for(0x6AF3D2BA,0x215F4000)&&helmet::build_for(0x6AF3D2BA,0x215F4000)->site+0x14==0x7d6edc0&&
+        helmet::build_for(0x6AF3D2BA,0x215F4000)->select==0x728e490);
+    assert(!helmet::build_for(0x6AF3D2BA,0x215A2000));
+    assert(helmet::build_for(0x6B0FA083,0x217A4000)&&helmet::build_for(0x6B0FA083,0x217A4000)->site+0x14==0x7d65eb0&&
+        helmet::build_for(0x6B0FA083,0x217A4000)->select==0x7287250);
+    assert(!helmet::build_for(0x6B0FA083,0x215F4000));
     assert(helmet::build_for(0x6AA0E27D,0x2195A000)&&helmet::build_for(0x6AA0E27D,0x2195A000)->site+0x14==0x7d630e0);
     assert(!helmet::build_for(0x6AA0E27D,0x215A2000)&&helmet::release_return_rva==0x7d630e0&&helmet::select_rva==0x7296f40);
     alignas(8) std::array<unsigned char,0x1b00> pawn{};
