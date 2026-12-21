@@ -61,6 +61,24 @@ function Invoke-AC8SettingsMigrations([string]$DataRoot) {
  }
  return $applied
 }
+function Convert-AC8Sensitivity([string]$Text) {
+ # The launcher's sensitivity box: returns the value to store, or $null when the text is not a number in the range
+ # Read-MouseSettings accepts (0.01–1.00). Kept here so the dialog and the settings reader cannot drift apart.
+ $value=0.0
+ $parsed=[double]::TryParse(([string]$Text).Trim(),[Globalization.NumberStyles]::Float,[Globalization.CultureInfo]::InvariantCulture,[ref]$value)
+ if(!$parsed -or [double]::IsNaN($value) -or [double]::IsInfinity($value)){return $null}
+ if($value -lt 0.01 -or $value -gt 1){return $null}
+ return $value
+}
+function Format-AC8Sensitivity([double]$Value) {return $Value.ToString('0.00',[Globalization.CultureInfo]::InvariantCulture)}
+function Save-AC8Sensitivity([string]$Path,[string]$Text) {
+ # What the launcher's sensitivity box does on Enter or focus loss: validate, then write the value in place.
+ # Returns the stored value, or $null when the text was rejected and nothing was written.
+ $value=Convert-AC8Sensitivity $Text
+ if($null -eq $value){return $null}
+ Set-MouseSettingValue $Path 'sensitivity' (Format-AC8Sensitivity $value)
+ return $value
+}
 function Set-MouseSettingValue([string]$Path,[string]$Key,[string]$Value) {
  # Edit one key of MouseAim-Settings.ini in place (other lines, comments, BOM and line endings kept); the result is
  # validated with Read-MouseSettings before it replaces the file. A missing key is appended.

@@ -24,7 +24,7 @@ $script:themeMode=$Theme
 Set-CreeperUXTheme $window $script:themeMode
 Set-AC8WindowIcon $window
 $script:controls=@{}
-foreach($name in 'GamePath','SteamPath','BrowseGame','BrowseSteam','GuidanceOnly','MouseOnly','FullInstall','Check','Save','Start','CopyOption','LaunchOption','Recover','OpenLogs','StatusTitle','StatusMessage','StatusCard','BusyBar','PreviewRoot','ThemeToggle','StatusMark','ModeDescription','Detect','GameCandidates','SteamCandidates','PackageVersion','DisableMod','EnableMod','Keybindings','FlightRecording','ExtraMods','AppUpdate','AppRepair','AutoUpdate'){$script:controls[$name]=$window.FindName($name)}
+foreach($name in 'GamePath','SteamPath','BrowseGame','BrowseSteam','GuidanceOnly','MouseOnly','FullInstall','Check','Save','Start','CopyOption','LaunchOption','Recover','OpenLogs','StatusTitle','StatusMessage','StatusCard','BusyBar','PreviewRoot','ThemeToggle','StatusMark','ModeDescription','Detect','GameCandidates','SteamCandidates','PackageVersion','DisableMod','EnableMod','Keybindings','FlightRecording','Sensitivity','ExtraMods','AppUpdate','AppRepair','AutoUpdate'){$script:controls[$name]=$window.FindName($name)}
 $script:worker=$null;$script:async=$null;$script:option=''
 $infoPath=Join-Path $PSScriptRoot 'package-info.json'
 if(Test-Path -LiteralPath $infoPath){
@@ -39,7 +39,7 @@ function Set-AC8GuiStatus([string]$Title,[string]$Message,[bool]$Success=$true){
  $script:controls.StatusMark.SetResourceReference([Windows.Controls.Border]::BackgroundProperty,$key)
 }
 function Set-AC8GuiBusy([bool]$Busy){
- foreach($name in 'GamePath','SteamPath','BrowseGame','BrowseSteam','GuidanceOnly','MouseOnly','FullInstall','Check','Detect','Save','Start','Recover','GameCandidates','SteamCandidates','DisableMod','EnableMod','Keybindings','FlightRecording','ExtraMods','AppUpdate','AppRepair','AutoUpdate'){$script:controls[$name].IsEnabled=!$Busy}
+ foreach($name in 'GamePath','SteamPath','BrowseGame','BrowseSteam','GuidanceOnly','MouseOnly','FullInstall','Check','Detect','Save','Start','Recover','GameCandidates','SteamCandidates','DisableMod','EnableMod','Keybindings','FlightRecording','Sensitivity','ExtraMods','AppUpdate','AppRepair','AutoUpdate'){$script:controls[$name].IsEnabled=!$Busy}
  $script:controls.BusyBar.IsIndeterminate=[Windows.SystemParameters]::ClientAreaAnimation
  $script:controls.BusyBar.Value=50
  $script:controls.BusyBar.Visibility=if($Busy){'Visible'}else{'Collapsed'}
@@ -153,6 +153,33 @@ $script:controls.FlightRecording.Add_Click({
   else{Set-AC8GuiStatus '已关闭飞行记录' '下次启动生效。只保留文字日志，不再保存 FE／Shadow 记录。'}
  }catch{$script:controls.FlightRecording.IsChecked=!$on;Set-AC8GuiStatus '设置未保存' $_.Exception.Message $false}
 })
+# Mouse sensitivity (2.5.4): the launcher writes `sensitivity` in MouseAim-Settings.ini, so a chosen value survives
+# every deployment (each launch used to fall back to the shipped 0.10). The in-flight sensitivity keys still change
+# only the live value for the current session.
+$script:sensitivity=0.10
+try{
+ $script:sensitivity=(Read-MouseSettings $script:settingsPath).sensitivity
+ $script:controls.Sensitivity.Text=Format-AC8Sensitivity $script:sensitivity
+}catch{$script:controls.Sensitivity.IsEnabled=$false}
+function Save-AC8GuiSensitivity{
+ if(!$script:controls.Sensitivity.IsEnabled){return}
+ try{
+  $value=Save-AC8Sensitivity $script:settingsPath $script:controls.Sensitivity.Text
+  if($null -eq $value){
+   $script:controls.Sensitivity.Text=Format-AC8Sensitivity $script:sensitivity
+   Set-AC8GuiStatus '灵敏度未保存' '请输入 0.01 – 1.00 之间的数值，默认 0.10。' $false
+   return
+  }
+  $script:sensitivity=$value
+  $script:controls.Sensitivity.Text=Format-AC8Sensitivity $value
+  Set-AC8GuiStatus '已保存鼠标灵敏度' ('已设为 '+$value.ToString('0.00',[Globalization.CultureInfo]::InvariantCulture)+'，下次启动生效。飞行中仍可用灵敏度键临时微调，退出后不保留。')
+ }catch{
+  $script:controls.Sensitivity.Text=Format-AC8Sensitivity $script:sensitivity
+  Set-AC8GuiStatus '设置未保存' $_.Exception.Message $false
+ }
+}
+$script:controls.Sensitivity.Add_LostFocus({Save-AC8GuiSensitivity})
+$script:controls.Sensitivity.Add_KeyDown({param($sender,$eventArgs) if($eventArgs.Key -eq 'Return'){Save-AC8GuiSensitivity;$eventArgs.Handled=$true}})
 # Extra UE4SS mods: the management dialog (2.5.0; add, enable/disable, remove), then what the next launch will load.
 $script:controls.ExtraMods.Add_Click({
  try{
@@ -203,6 +230,21 @@ if($SmokeTest){
   if($checked.Count -ne 1 -or !$script:controls.ModeDescription.Text){throw 'GUI mode selection is not exclusive or lacks description'}
  }
  Set-AC8GuiSelectedMode $script:controls (Read-FeatureSettings (Join-Path $script:dataRoot 'features.ini')).MissileMode
+ # The sensitivity box reads the saved value and stays editable; the text is always two decimals.
+ if(!$script:controls.Sensitivity.IsEnabled -or $script:controls.Sensitivity.Text -notmatch '^[01]\.\d\d$'){throw 'Sensitivity box not loaded from MouseAim-Settings.ini'}
+ # Drive the real focus event: 0.02 is stored, out-of-range text is refused and leaves the file alone. The player's
+ # settings file is restored byte for byte afterwards.
+ $sensPath=Join-Path $script:dataRoot 'MouseAim-Settings.ini'
+ $sensBytes=[IO.File]::ReadAllBytes($sensPath)
+ try{
+  $script:controls.Sensitivity.Text='0.02'
+  $script:controls.Sensitivity.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.UIElement]::LostFocusEvent))
+  if((Read-MouseSettings $sensPath).sensitivity -ne 0.02){throw 'Sensitivity box did not commit on focus loss'}
+  $script:controls.Sensitivity.Text='9'
+  $script:controls.Sensitivity.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.UIElement]::LostFocusEvent))
+  if((Read-MouseSettings $sensPath).sensitivity -ne 0.02){throw 'Out-of-range sensitivity changed the file'}
+  if($script:controls.Sensitivity.Text -ne '0.02'){throw 'Out-of-range text was not restored'}
+ }finally{[IO.File]::WriteAllBytes($sensPath,$sensBytes)}
  # Verify the token adapter and actual theme button before the background-action smoke.
  $before=$script:themeMode
  $script:controls.ThemeToggle.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))

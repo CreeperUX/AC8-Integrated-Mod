@@ -17,7 +17,7 @@ Write-Host "已识别游戏根目录：$gameRoot"
 Assert-AC8PackageLocation $root $gameRoot
 $exe=Join-Path $gameRoot 'Game/Binaries/Win64/AceCombat8.exe'
 if(!(Get-AC8GameBuild $exe)){
- Stop-AC8Problem 'GAME_BUILD' '游戏版本与本包适配版本不一致。' '本包适配 Build 25201480 与 26002268。请核对游戏版本与发布说明，不要替换游戏 EXE 绕过校验。'
+ Stop-AC8Problem 'GAME_BUILD' '游戏版本与本包适配版本不一致。' '本包适配 Build 25201480、26002268、26581806 与 27079173。请核对游戏版本与发布说明，不要替换游戏 EXE 绕过校验。'
 }
 $sessionPath=Join-Path $data 'active-session.json'
 if(Test-Path -LiteralPath $sessionPath){

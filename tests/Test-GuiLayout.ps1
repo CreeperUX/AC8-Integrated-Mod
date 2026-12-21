@@ -20,7 +20,7 @@ foreach($theme in 'dark','light'){
    }
    $root.Measure([Windows.Size]::new($size[0],$size[1]))
    $root.Arrange([Windows.Rect]::new(0,0,$size[0],$size[1]));$root.UpdateLayout()
-   foreach($name in 'Save','Start','Recover','OpenLogs','StatusMessage','ThemeToggle'){
+   foreach($name in 'Save','Start','Recover','OpenLogs','StatusMessage','ThemeToggle','Sensitivity'){
     $control=$window.FindName($name)
     $rect=$control.TransformToAncestor($root).TransformBounds([Windows.Rect]::new(0,0,$control.ActualWidth,$control.ActualHeight))
     if($rect.Width -le 0 -or $rect.Height -le 0 -or $rect.X -lt -1 -or $rect.Y -lt -1 -or $rect.Right -gt $root.ActualWidth+1 -or $rect.Bottom -gt $root.ActualHeight+1){throw "Clipped control: $theme $size $expanded $name"}

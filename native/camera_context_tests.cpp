@@ -40,6 +40,13 @@ int main(){
  // Both Steam builds have a camera row and an unknown image has none; before an install the vtable is 25201480's.
  assert(camera_build_for(0x6AA0E27D,0x2195A000)&&camera_build_for(0x6AA0E27D,0x2195A000)->vtable==0xC9D3160);
  assert(camera_build_for(0x6AD2D0A7,0x215A2000)&&camera_build_for(0x6AD2D0A7,0x215A2000)->update==0x70B4960);
+ assert(camera_build_for(0x6AF3D2BA,0x215F4000)&&camera_build_for(0x6AF3D2BA,0x215F4000)->vtable==0xC9E94E0&&
+     camera_build_for(0x6AF3D2BA,0x215F4000)->update==0x70BB590&&camera_build_for(0x6AF3D2BA,0x215F4000)->actor==0x3FCD550);
+ assert(!camera_build_for(0x6AF3D2BA,0x215A2000));
+ assert(camera_build_for(0x6B0FA083,0x217A4000)&&camera_build_for(0x6B0FA083,0x217A4000)->vtable==0xC9DE080&&
+     camera_build_for(0x6B0FA083,0x217A4000)->update==0x70B4480&&camera_build_for(0x6B0FA083,0x217A4000)->cache==0x48ED0F0&&
+     camera_build_for(0x6B0FA083,0x217A4000)->actor==0x1949E20);
+ assert(!camera_build_for(0x6B0FA083,0x215F4000));
  assert(!camera_build_for(0x6AD2D0A7,0x2195A000)&&!camera_build_for(0,0)&&camera_vtable_rva==0xC9D3160);
  *reinterpret_cast<uintptr_t*>(manager.data())=base+0xC9D3160;
  *reinterpret_cast<uintptr_t*>(pawn.data()+0x1A0)=reinterpret_cast<uintptr_t>(root.data());

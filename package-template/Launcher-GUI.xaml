@@ -68,6 +68,11 @@
       <RadioButton x:Name="MouseOnly" Grid.Column="2" GroupName="Features" Padding="10" AutomationProperties.Name="仅鼠标飞控"><StackPanel><TextBlock Text="仅鼠标飞控" FontWeight="SemiBold"/><TextBlock Text="原版导弹" FontSize="11" Margin="0,4,0,0"/></StackPanel></RadioButton>
      </Grid>
      <TextBlock x:Name="ModeDescription" Text="启用比例引导、性能强化、近炸设置与外观替换。" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource CxMuted}" Margin="0,8,0,0"/>
+     <TextBlock Text="鼠标灵敏度" Style="{StaticResource Caption}" Margin="0,18,0,6"/>
+     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="96"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <TextBox x:Name="Sensitivity" AutomationProperties.Name="鼠标灵敏度" ToolTip="0.01 – 1.00，默认 0.10。数值越小，鼠标移动同样的距离时转向越少。"/>
+      <TextBlock Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource CxQuiet}" Text="0.01 – 1.00 · 默认 0.10 · 保存后下次启动生效"/>
+     </Grid>
      <WrapPanel Margin="0,20,0,0"><Button x:Name="Detect" Content="自动定位" Margin="0,0,8,0"/><Button x:Name="Check" Content="检查环境" Margin="0,0,8,0"/><Button x:Name="Save" Content="保存设置" Tag="primary"/></WrapPanel>
     </StackPanel></Border>
     <StackPanel Grid.Column="1">

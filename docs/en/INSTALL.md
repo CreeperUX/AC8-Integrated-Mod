@@ -64,7 +64,7 @@ Edit `MouseAim-Settings.ini` while the game is closed. These settings apply at t
 | Setting | Default | Meaning |
 |---|---:|---|
 | `control_mode` | 3 | 3 = WAR (default since 2.5), 0 = PEACE (CLASSIC 2.0); F4 switches during flight; legacy 1->0, 2/4/5->3 |
-| `sensitivity` | 0.10 | Mouse-direction sensitivity |
+| `sensitivity` | 0.10 | Mouse-direction sensitivity (0.01-1.00); the launcher's "Mouse sensitivity" box saves it too, applied at the next launch |
 | `hud_boresight` | 1 | Reference gun cross at the nose: 1 shown, 0 hidden; Alt+F7 toggles it in flight (this session only) |
 | `flight_recording` | 0 | 1 saves the FE/Shadow flight records of every flight (about 10-15 MB per minute, for diagnostics); 0 keeps the text log only. Also the launcher checkbox under maintenance; applied at the next launch |
 | `model_assist` | 1 | Enable model-based control |
