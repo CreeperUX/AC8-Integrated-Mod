@@ -1,7 +1,7 @@
 {
-  "source_version": "2.5.3",
-  "snapshot_date": "2026-11-23",
-  "native_sha256": "5AF00958DC3BA4C5C1D670C6BE36C2A7FA0BC7F6787A646FE91A31F31ECC361A",
+  "source_version": "2.5.4",
+  "snapshot_date": "2026-12-21",
+  "native_sha256": "CFD1BB1A995D803ACFE5FC61378812588F4D908907550551AAA67DE1CC70A6C5",
   "note": "source/MouseAim is the complete public source of the shipped DLL (build.cmd); test.cmd runs 24 native suites, test-gpu.cmd the GPU HUD test; lua/tests holds the offline HUD/HMD script tests. Extracted game data and research tooling are not included.",
   "files": [
     {
@@ -14,7 +14,7 @@
     },
     {
       "path": "source/MouseAim/camera_context_tests.cpp",
-      "sha256": "b35cd5f2edd668a4ce1a70429545e9ae67cdaffb60f5dfbeca79e6b3cc6fa978"
+      "sha256": "76facabb3d115bee5aa549c03c60a4d3f39c4419ff1e34457831105695529890"
     },
     {
       "path": "source/MouseAim/capture_adaptation_tests.cpp",
@@ -46,7 +46,7 @@
     },
     {
       "path": "source/MouseAim/helmet_tests.cpp",
-      "sha256": "0c104d83dbb0c34ab5754c239da916651022855c4c41dd3881e07a44a04a4bfb"
+      "sha256": "c3fed7935a16ed44db58e0ea4775e96842e5c81e04661a81fda8ba7158ecc4b5"
     },
     {
       "path": "source/MouseAim/hud_interpolation_tests.cpp",
@@ -58,7 +58,7 @@
     },
     {
       "path": "source/MouseAim/hud_reference_tests.cpp",
-      "sha256": "70bd3e6e1f3e00a27e539ce41855c9b07e380ff59e15ccef4c51998b323f77cd"
+      "sha256": "d9d1e5bebbaeadfa799f249ad3b1fcdf4c87e02f6dfc39bc8e5362f1a6358549"
     },
     {
       "path": "source/MouseAim/hybrid_hud_tests.cpp",
@@ -74,7 +74,7 @@
     },
     {
       "path": "source/MouseAim/launcher/assembly-info.py",
-      "sha256": "009fa617fece9f10bf352a1938feee57972dbc41cd855c41b3c572e8ed446db7"
+      "sha256": "2e7588abfd1c0ff8de9d4b0e5886ba635c06a25808b065b5f53127579f000350"
     },
     {
       "path": "source/MouseAim/launcher/build.cmd",
@@ -214,7 +214,7 @@
     },
     {
       "path": "source/MouseAim/src/fe_runtime.h",
-      "sha256": "b6edf74c0d98e840c64154fbf3bacdd3e1f15f0ca3dffb7a67b2e8bc7c428231"
+      "sha256": "51bf1e8bfebb36f21dde2b311e70ce109bf9e5711e6add33747048f9ef9f8d9b"
     },
     {
       "path": "source/MouseAim/src/flight_math.h",
@@ -238,7 +238,7 @@
     },
     {
       "path": "source/MouseAim/src/helmet_selection.h",
-      "sha256": "b8e99d72e08f663a803e2fd8477765026919779721ba46a737ae4e5b6288c2f7"
+      "sha256": "cc83133041f62a62f924d485f7b00ed161daa4e876a527091437b144e15d3574"
     },
     {
       "path": "source/MouseAim/src/hud_frame_cache.h",
@@ -290,11 +290,11 @@
     },
     {
       "path": "source/MouseAim/src/mouse_aim.cpp",
-      "sha256": "0297fbb81eda73b18a187b7d359ce4fcd61f23c5177a31e5c19d671d9d6bb47a"
+      "sha256": "51ddd61e52ff7f01b6f8f232e5b7cf973c98dbed69dc0cb57a3b6861a4f49697"
     },
     {
       "path": "source/MouseAim/src/native_camera.h",
-      "sha256": "f6267ddeb554193014b9f8c545ffec78e89112f610aed5623ce0e5a2286675d1"
+      "sha256": "760802e9fb2fc56f8b8b7824d60a5e3258e51699d7c527af4189e76392403456"
     },
     {
       "path": "source/MouseAim/src/online_assist_runtime.h",

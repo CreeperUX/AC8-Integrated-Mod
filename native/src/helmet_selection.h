@@ -1,15 +1,17 @@
-// AC8 builds 25201480 and 26002268. SelectTarget(bool bForcedSelect, LiveGameObject*
+// AC8 builds 25201480, 26002268 and 27079173. SelectTarget(bool bForcedSelect, LiveGameObject*
 // OverrideTarget, bool bForceBroadcast). Only the player release call site is
 // eligible; automatic, scripted and weapon-change calls retain stock behavior.
 #include <intrin.h>
 namespace helmet {
 // Per build: image identity, SelectTarget's RVA, and the release call site's RVA (the call ends at site+0x14, its
-// return address). Build 26002268's were found from 25201480's code by masked signatures (one match each), and the
-// component offsets (0x1ae8, 0x750, 0x870) are unchanged in both builds' reflected layouts.
+// return address). Build 26002268's were found from 25201480's code by masked signatures (one match each); build
+// 27079173's from its own code with the entry and caller signatures checked below (one match each, rel32 agrees).
+// The component offsets (0x1ae8, 0x750, 0x870) are unchanged in all three builds.
 struct Build {DWORD stamp,image;uintptr_t select,site;};
 constexpr Build builds[]={
     {0x6AA0E27D,0x2195A000,0x7296f40,0x7d630cc},  // Steam build 25201480
     {0x6AD2D0A7,0x215A2000,0x7283700,0x7d529cc},  // Steam build 26002268
+    {0x6B0FA083,0x217A4000,0x7287250,0x7d65e9c},  // Steam build 27079173
 };
 inline const Build* build_for(DWORD stamp,DWORD image){
     for(const auto& b:builds)if(b.stamp==stamp&&b.image==image)return &b;

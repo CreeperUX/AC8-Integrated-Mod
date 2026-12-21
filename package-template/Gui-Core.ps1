@@ -65,7 +65,7 @@ function Invoke-AC8GuiAction {
  & (Join-Path $Root 'Check-Package.ps1') -PackageRoot $Root
  $exe=Join-Path $game 'Game/Binaries/Win64/AceCombat8.exe'
  if(!(Get-AC8GameBuild $exe)){
-  Stop-AC8Problem 'GAME_BUILD' '游戏版本与本包适配版本不一致。' '本包适配 Build 25201480 与 26002268，请核对游戏版本。'
+  Stop-AC8Problem 'GAME_BUILD' '游戏版本与本包适配版本不一致。' '本包适配 Build 25201480、26002268 与 27079173，请核对游戏版本。'
  }
  $steam=$SteamPath.Trim().Trim('"')
  if(!$steam -or !(Test-Path -LiteralPath $steam -PathType Leaf) -or [IO.Path]::GetFileName($steam) -ine 'steam.exe'){

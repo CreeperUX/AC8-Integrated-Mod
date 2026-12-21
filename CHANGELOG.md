@@ -1,3 +1,9 @@
+## 2.5.4
+
+- Steam game build 27079173 (December 2026 update, #13, #14): Get-AC8GameBuild accepts its AceCombat8.exe hash; Setup, the environment check and Launch-Offline accept 27079173, 26002268 and 25201480 and still refuse any other build (GAME_BUILD).
+- Native camera and HMD selection gain a 27079173 row, located read-only in that executable with the same signatures the DLL checks (one match each; the camera actor is Actor::K2_GetActorLocation's exec). The flight-control hook fingerprint matches unchanged; field offsets are unchanged.
+- version.json and validation-status.json name build 27079173 (supported_game_builds lists all three). Version 2.5.4; flight control unchanged.
+
 ## 2.5.3
 
 - Steam game build 26002268 (2026-11-02 update, #9, #10; PR #11 by bakasayaka): Get-AC8GameBuild maps each supported AceCombat8.exe hash to its build; Setup, the environment check and Launch-Offline accept 26002268 and 25201480 and still refuse any other build (GAME_BUILD).

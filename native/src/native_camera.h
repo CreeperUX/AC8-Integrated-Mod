@@ -2,12 +2,15 @@
 // native getter disassembly. Only location/rotation and the adjacent float FOV are eligible for changes.
 // The executables the camera is checked against: image identity, then the RVAs of the camera manager's vtable, its
 // slot 241 update, the camera cache getter and the actor function whose +0x19 reads the root component. Steam build
-// 26002268's were found from 25201480's code by masked signatures (one match each), and its field offsets (0x1A0,
-// 0x220, 0x14A0, 0x14D0) are unchanged in both builds' reflected layouts.
+// 26002268's were found from 25201480's code by masked signatures (one match each). Build 27079173's from its own
+// code: update and cache by the signatures below, the vtable as the one whose slot 241 holds update, the actor as
+// Actor::K2_GetActorLocation's exec (its native-table entry). The field offsets (0x1A0, 0x220, 0x14A0, 0x14D0) are
+// unchanged in all three builds.
 struct CameraBuild {DWORD stamp,image;uintptr_t vtable,update,cache,actor;};
 constexpr CameraBuild camera_builds[]={
     {0x6AA0E27D,0x2195A000,0xC9D3160,0x70C8ED0,0x48FC6B0,0x3FD7430},  // Steam build 25201480
     {0x6AD2D0A7,0x215A2000,0xC9BCE20,0x70B4960,0x48EF260,0x3FCABB0},  // Steam build 26002268
+    {0x6B0FA083,0x217A4000,0xC9DE080,0x70B4480,0x48ED0F0,0x3FC9EA0},  // Steam build 27079173
 };
 inline const CameraBuild* camera_build_for(DWORD stamp,DWORD image){
     for(const auto& b:camera_builds)if(b.stamp==stamp&&b.image==image)return &b;

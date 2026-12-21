@@ -51,6 +51,8 @@ Pass 'actual Setup retries wrong path and menu choice, then saves normalized con
  if((Get-AC8GameBuild $exe) -ne '25201480'){throw 'Build 25201480 not recognized'}
  $global:AC8UXHash='3E47FD42858D1F2B81E59D7F57394A014C0EB6AAF4C02EE3DA351B6A42936BE2'
  if((Get-AC8GameBuild $exe) -ne '26002268'){throw 'Build 26002268 not recognized'}
+ $global:AC8UXHash='88BD981083B34E13BE817815C8F708E284FBDF2CA66E2E881DE3DF20362D51D1'
+ if((Get-AC8GameBuild $exe) -ne '27079173'){throw 'Build 27079173 not recognized'}
  $global:AC8UXHash='0'*64
  if($null -ne (Get-AC8GameBuild $exe)){throw 'Unknown game build accepted'}
  if($null -ne (Get-AC8GameBuild (Join-Path $w64 'missing.exe'))){throw 'Missing EXE accepted'}
@@ -64,7 +66,7 @@ Pass 'actual Setup retries wrong path and menu choice, then saves normalized con
  }
  Expect-Code {& (Join-Path $package 'Setup.ps1')} 'GAME_BUILD'
 }
-Pass 'game builds 25201480 and 26002268 recognized; Setup refuses any other AceCombat8.exe'
+Pass 'game builds 25201480, 26002268 and 27079173 recognized; Setup refuses any other AceCombat8.exe'
 $ue=Join-Path $w64 'ue4ss';New-Item -ItemType Directory -Path $ue | Out-Null
 Set-Content -LiteralPath (Join-Path $ue 'AC8SourceInit-owner.txt') -Value ([guid]::NewGuid().ToString())
 & {function Read-Host {param($Prompt) return ''};Expect-Code {Repair-AC8ResidualsInteractive $package $game} 'LOADER_CONFLICT'}
